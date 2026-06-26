@@ -38,7 +38,7 @@ function HomePage() {
   return (
     <div style={{ padding: "0 1.5rem" }}>
       <h1>Home</h1>
-         {user? (<p>
+         {user.isAuth? (<p>
           Welcome back ,{user.name}! 
          </p>):( <p>You are not logged in. Go to the login page to sign in.</p>)}
      
@@ -91,6 +91,7 @@ function LoginPage() {
 }
 
 function Navbar() {
+  const {user ,logout}=useContext(AuthContext);
   return (
     <header
       style={{
@@ -107,7 +108,8 @@ function Navbar() {
       </nav>
 
       <div>
-        <Link to="/login">Login</Link>
+        {!user.isAuth ?  <Link to="/login">Login</Link> :<button onClick={logout}>Logout</button>}
+       
       </div>
     </header>
   );
@@ -120,12 +122,17 @@ function App() {
   setUser({ name: name, isAuth: true })
  }
 
+ function logout(){
+  setUser({name:"",isAuth:false})
+ }
+
   return (
 
     <div>
-      <Navbar />
+     
    
-    <AuthContext.Provider value={{user,login}}>
+    <AuthContext.Provider value={{user,login,logout}}>
+       <Navbar />
   <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path='/profile' element={<Profilepage />}></Route>
