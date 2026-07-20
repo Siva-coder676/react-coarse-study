@@ -1,31 +1,46 @@
-
 import { Link } from "react-router-dom";
-import { useAuth } from '../context/AuthContext'
-
+import { useAuth } from "../context/AuthContext";
+import { useEffect, useState } from "react";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    window.addEventListener("resize", handleResize);
+
+     return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   return (
     <nav
       style={{
-        padding: "1rem 2rem",
+        padding: "1rem",
         borderBottom: "1px solid #ddd",
         backgroundColor: "#fff",
       }}
     >
       <div
         style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
           maxWidth: "1200px",
           margin: "0 auto",
+          display: "flex",
+          flexDirection: isMobile ? "column" : "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "1rem",
         }}
       >
+        {/* Logo */}
         <Link
           to="/"
           style={{
-            fontSize: "1.5rem",
+            fontSize: "1.6rem",
             fontWeight: "bold",
             color: "#333",
             textDecoration: "none",
@@ -34,18 +49,20 @@ export default function Navbar() {
           ShopHub
         </Link>
 
+        {/* Navigation */}
         <div
           style={{
             display: "flex",
-            gap: "1.5rem",
+            flexDirection: isMobile ? "column" : "row",
+            gap: "1rem",
             alignItems: "center",
           }}
         >
           <Link
             to="/"
             style={{
-              color: "#333",
               textDecoration: "none",
+              color: "#333",
               fontWeight: "500",
             }}
           >
@@ -55,8 +72,8 @@ export default function Navbar() {
           <Link
             to="/checkout"
             style={{
-              color: "#333",
               textDecoration: "none",
+              color: "#333",
               fontWeight: "500",
             }}
           >
@@ -64,23 +81,27 @@ export default function Navbar() {
           </Link>
         </div>
 
-        {!user ? <div>
+        {/* Auth Section */}
+        {!user ? (
           <div
             style={{
               display: "flex",
-              gap: "1rem",
+              flexDirection: isMobile ? "column" : "row",
+              gap: "0.8rem",
+              width: isMobile ? "100%" : "auto",
+              justifyContent: "center",
             }}
           >
             <Link
               to="/auth"
-               state={{ mode: "login" }}
-              
+              state={{ mode: "login" }}
               style={{
-                padding: "8px 16px",
+                padding: "10px 20px",
                 border: "1px solid #333",
-                borderRadius: "4px",
+                borderRadius: "5px",
                 textDecoration: "none",
                 color: "#333",
+                textAlign: "center",
               }}
             >
               Login
@@ -88,28 +109,46 @@ export default function Navbar() {
 
             <Link
               to="/auth"
-              state={{mode:"signup"}}
-
+              state={{ mode: "signup" }}
               style={{
-                padding: "8px 16px",
-                backgroundColor: "#007bff",
+                padding: "10px 20px",
+                background: "#007bff",
                 color: "#fff",
-                borderRadius: "4px",
+                borderRadius: "5px",
                 textDecoration: "none",
+                textAlign: "center",
               }}
             >
               Signup
             </Link>
           </div>
-        </div> : (<div className="navbar-user">
-          <span className="navbar-greeting">
-            Hello, {user.email}
-          </span>
-          <button className="btn btn-secondary"
-            onClick={logout}>Logout</button>
-        </div>)}
+        ) : (
+          <div
+            style={{
+              display: "flex",
+              flexDirection: isMobile ? "column" : "row",
+              alignItems: "center",
+              gap: "0.8rem",
+              textAlign: "center",
+            }}
+          >
+            <span>Hello, {user.email}</span>
 
-
+            <button
+              onClick={logout}
+              style={{
+                padding: "8px 16px",
+                background: "#dc3545",
+                color: "#fff",
+                border: "none",
+                borderRadius: "5px",
+                cursor: "pointer",
+              }}
+            >
+              Logout
+            </button>
+          </div>
+        )}
       </div>
     </nav>
   );

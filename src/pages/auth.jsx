@@ -14,6 +14,7 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (state?.mode) {
+      console.log(state.mode);
       setMode(state.mode);
     }
   }, [state]);
