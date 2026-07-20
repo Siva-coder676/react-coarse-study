@@ -1,6 +1,10 @@
+
 import { Link } from "react-router-dom";
+import { useAuth } from '../context/AuthContext'
+
 
 export default function Navbar() {
+  const { user, logout } = useAuth();
   return (
     <nav
       style={{
@@ -60,7 +64,7 @@ export default function Navbar() {
           </Link>
         </div>
 
-        <div>
+        {!user ? <div>
           <div
             style={{
               display: "flex",
@@ -68,7 +72,9 @@ export default function Navbar() {
             }}
           >
             <Link
-              to="/login"
+              to="/auth"
+               state={{ mode: "login" }}
+              
               style={{
                 padding: "8px 16px",
                 border: "1px solid #333",
@@ -81,7 +87,9 @@ export default function Navbar() {
             </Link>
 
             <Link
-              to="/signup"
+              to="/auth"
+              state={{mode:"signup"}}
+
               style={{
                 padding: "8px 16px",
                 backgroundColor: "#007bff",
@@ -93,7 +101,15 @@ export default function Navbar() {
               Signup
             </Link>
           </div>
-        </div>
+        </div> : (<div className="navbar-user">
+          <span className="navbar-greeting">
+            Hello, {user.email}
+          </span>
+          <button className="btn btn-secondary"
+            onClick={logout}>Logout</button>
+        </div>)}
+
+
       </div>
     </nav>
   );

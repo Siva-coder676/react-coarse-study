@@ -88,6 +88,11 @@ body {
   gap: 0.5rem;
 }
 
+.product-loading{
+text-align: center;
+
+}
+
 .page {
   flex: 1;
   padding: 0rem 0;
@@ -96,7 +101,8 @@ body {
 
 .container {
   max-width: 1200px;
-  margin: 0 auto;
+  margin: 1rem auto;
+  
  padding: 0 2rem;
 }
 

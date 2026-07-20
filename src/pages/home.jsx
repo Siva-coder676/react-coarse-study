@@ -1,14 +1,14 @@
-import { useContext } from "react";
+
 import ProductCard from "../components/ProductCard";
 import { getProducts } from "../data/product"
 import { Link } from "react-router-dom";
-import { AuthContext } from "../context/AuthContext";
+import { useAuth } from "../context/AuthContext";
 
 
 export default function HomePage() {
     const products=getProducts();
 
-    const {user}=useContext(AuthContext);
+    const {user}=useAuth();
     return <div className="page">
 
 

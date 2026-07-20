@@ -1,37 +1,46 @@
-import { useContext, useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { AuthContext } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { useNavigate, useLocation } from "react-router-dom";
 
 export default function AuthPage() {
-  const [mode, setMode] = useState("signup");
-  const[error,setError]=useState(null);
-const { signUp, login, user,logout } = useContext(AuthContext);
+  const { state } = useLocation();
+  const navigate = useNavigate();
 
-const navigate=useNavigate();
+  const [mode, setMode] = useState("signup");
+  const [error, setError] = useState(null);
+
+  const { signUp, login } = useAuth();
+
+  useEffect(() => {
+    if (state?.mode) {
+      setMode(state.mode);
+    }
+  }, [state]);
+
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm();
 
-function onSubmit(data) {
-  setError(null);
-  let result;
+  function onSubmit(data) {
+    setError(null);
 
-  if (mode === "signup") {
-    result=signUp(data.email, data.password);
-  } else {
-    result=login(data.email, data.password);
+    let result;
+
+    if (mode === "signup") {
+      result = signUp(data.email, data.password);
+    } else {
+      result = login(data.email, data.password);
+    }
+
+    if (result.success) {
+      navigate("/");
+    } else {
+      setError(result.error);
+    }
   }
-  if(result.success){
-   navigate("/");
-  }
-  else{
-    setError(result.error);
-  }
-  console.log(result);
-}
 
   return (
     <div className="page">
@@ -39,47 +48,40 @@ function onSubmit(data) {
         <div className="auth-container">
           <h1 className="page-title">
             {mode === "signup" ? "Sign Up" : "Login"}
-
-              
           </h1>
-
-          <p>{user?.email ?? ""}</p>
-
-          <button onClick={()=>logout()}>Logout</button>
 
           <form
             className="auth-form"
             onSubmit={handleSubmit(onSubmit)}
           >
-            {error&&<div className="error-message">{error}</div>}
+            {error && (
+              <div className="error-message">{error}</div>
+            )}
+
             <div className="form-group">
-              <label className="form-label">
-                Email
-              </label>
+              <label className="form-label">Email</label>
 
               <input
                 className="form-input"
                 type="email"
-                id="email"
                 {...register("email", {
                   required: "Email is required",
                 })}
               />
 
               {errors.email && (
-                <span className="form-error">{errors.email.message}</span>
+                <span className="form-error">
+                  {errors.email.message}
+                </span>
               )}
             </div>
 
             <div className="form-group">
-              <label className="form-label">
-                Password
-              </label>
+              <label className="form-label">Password</label>
 
               <input
                 className="form-input"
                 type="password"
-                id="password"
                 {...register("password", {
                   required: "Password is required",
                   minLength: {
@@ -94,7 +96,9 @@ function onSubmit(data) {
               />
 
               {errors.password && (
-                <span className="form-error">{errors.password.message}</span>
+                <span className="form-error">
+                  {errors.password.message}
+                </span>
               )}
             </div>
 
@@ -102,7 +106,7 @@ function onSubmit(data) {
               type="submit"
               className="btn btn-primary btn-large"
             >
-              {mode === "signup" ? "Sign up" : "Log in"}
+              {mode === "signup" ? "Sign Up" : "Login"}
             </button>
           </form>
 
@@ -112,7 +116,10 @@ function onSubmit(data) {
                 Already have an account?{" "}
                 <span
                   className="auth-link"
-                  onClick={() => setMode("login")}
+                  onClick={() => {
+                    setError(null);
+                    setMode("login");
+                  }}
                 >
                   Login
                 </span>
@@ -122,7 +129,10 @@ function onSubmit(data) {
                 Don't have an account?{" "}
                 <span
                   className="auth-link"
-                  onClick={() => setMode("signup")}
+                  onClick={() => {
+                    setError(null);
+                    setMode("signup");
+                  }}
                 >
                   Sign Up
                 </span>
